@@ -1709,15 +1709,16 @@ bool MVKGraphicsPipeline::addVertexInputToPipeline(T* inputDesc,
                 return false;
             }
 
-			// AMETHYST-DIAG: stride 20 is Sodium 0.8.9/0.9's compact chunk vertex format.  Dump
-			// the attribute formats and offsets once so a device log shows whether the terrain
-			// pipeline reached MoltenVK with the expected integer/normalized vertex layout.
-			if (pVKVB->stride == 20) {
-				static uint32_t s_diagStride20Count = 0;
-				if (s_diagStride20Count < 4) {
-					s_diagStride20Count++;
-					MVKLogWarn("[AMETHYST-DIAG] vertex binding %u stride=20 rate=%u has %u attributes",
-							   pVKVB->binding, (unsigned)pVKVB->inputRate, pVI->vertexAttributeDescriptionCount);
+			// AMETHYST-DIAG: dump the first few multi-attribute vertex layouts.  Sodium 0.8.9's
+			// compact chunk pipeline has four attributes (position, colour, texcoord and
+			// light/material/section), unlike the two-attribute blit pipelines logged earlier.
+			if (pVI->vertexAttributeDescriptionCount >= 4) {
+				static uint32_t s_diagVertexLayoutCount = 0;
+				if (s_diagVertexLayoutCount < 8) {
+					s_diagVertexLayoutCount++;
+					MVKLogWarn("[AMETHYST-DIAG] vertex binding %u stride=%u rate=%u has %u attributes",
+							   pVKVB->binding, pVKVB->stride, (unsigned)pVKVB->inputRate,
+							   pVI->vertexAttributeDescriptionCount);
 					for (uint32_t a = 0; a < pVI->vertexAttributeDescriptionCount; a++) {
 						const VkVertexInputAttributeDescription& attr = pVI->pVertexAttributeDescriptions[a];
 						if (attr.binding == pVKVB->binding) {

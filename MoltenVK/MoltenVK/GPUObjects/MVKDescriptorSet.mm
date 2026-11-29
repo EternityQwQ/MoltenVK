@@ -23,6 +23,7 @@
 #include "MVKPipeline.h"
 #include "MVKInlineObjectConstructor.h"
 #include "MVKInstance.h"
+#include "MVKLogging.h"
 #include "MVKImage.h"
 #include "MVKOSExtensions.h"
 #include <sstream>
@@ -898,13 +899,27 @@ static_assert(sizeof(MVKGPUResource) == sizeof(MTLResourceID));
 
 template <MVKArgumentBufferMode Layout> struct MVKArgBufEncoder;
 
+// AMETHYST-DIAG: the terrain lightmap is a 16x16 colour texture.  With Metal argument buffers
+// enabled, sampled textures are written into the argument buffer rather than bound through
+// bindTexture(), so log the first few 16x16 writes to show whether it reaches the descriptor.
+static void logDiagArgBuf16x16(id<MTLTexture> tex, size_t index) {
+	if ( !tex || tex.width != 16 || tex.height != 16 ) { return; }
+	static uint32_t s_count = 0;
+	if (s_count >= 16) { return; }
+	s_count++;
+	MVKBaseObject::reportMessage(nullptr, MVK_CONFIG_LOG_LEVEL_WARNING,
+								 "[AMETHYST-DIAG] argument-buffer 16x16 texture write at index %lu: pixelFormat=%lu textureType=%lu usage=0x%lx",
+								 (unsigned long)index, (unsigned long)tex.pixelFormat,
+								 (unsigned long)tex.textureType, (unsigned long)tex.usage);
+}
+
 /** Argument buffer encoder for Metal 3 encoding */
 template <> struct MVKArgBufEncoder<MVKArgumentBufferMode::Metal3> {
 	MVKGPUResource* dst;
 	MVKArgBufEncoder(id<MTLArgumentEncoder> enc, char* base): dst(reinterpret_cast<MVKGPUResource*>(base)) {}
 	void advance(size_t stride) { dst = reinterpret_cast<MVKGPUResource*>(reinterpret_cast<char*>(dst) + stride); }
 	void* constantData(size_t index) { return reinterpret_cast<char*>(dst) + index; }
-	void setTexture(id<MTLTexture> tex,       size_t index = 0) { dst[index].resource = tex.gpuResourceID; }
+	void setTexture(id<MTLTexture> tex,       size_t index = 0) { logDiagArgBuf16x16(tex, index); dst[index].resource = tex.gpuResourceID; }
 	void setSampler(id<MTLSamplerState> samp, size_t index = 0) { dst[index].resource = samp.gpuResourceID; }
 	void setBuffer(id<MTLBuffer> buf, uint64_t offset, size_t index = 0) {
 		dst[index].gpuAddress = buf.gpuAddress + offset;
@@ -929,7 +944,7 @@ template <> struct MVKArgBufEncoder<MVKArgumentBufferMode::ArgEncoder> {
 	MVKArgBufEncoder(id<MTLArgumentEncoder> enc_, char* base): enc(enc_), base(0) {}
 	void advance(size_t stride) { base += stride; }
 	void* constantData(uint32_t index) { return [enc constantDataAtIndex:base + index]; }
-	void setTexture(id<MTLTexture> tex,       size_t index = 0) { [enc setTexture:tex atIndex:base + index]; }
+	void setTexture(id<MTLTexture> tex,       size_t index = 0) { logDiagArgBuf16x16(tex, index); [enc setTexture:tex atIndex:base + index]; }
 	void setSampler(id<MTLSamplerState> samp, size_t index = 0) { [enc setSamplerState:samp atIndex:base + index]; }
 	void setBuffer(id<MTLBuffer> buf, uint64_t offset, size_t index = 0) {
 		[enc setBuffer:buf offset:static_cast<NSUInteger>(offset) atIndex:base + index];
@@ -938,7 +953,9 @@ template <> struct MVKArgBufEncoder<MVKArgumentBufferMode::ArgEncoder> {
 	void setNullSampler(size_t index = 0) { [enc setSamplerState:nil atIndex:base + index]; }
 	void setNullBuffer (size_t index = 0) { [enc setBuffer:nil offset:0 atIndex:base + index]; }
 	void setTexture(MVKImageView* img, size_t index = 0) {
-		[enc setTexture:img ? img->getMTLTexture() : nil atIndex:base + index];
+		id<MTLTexture> tex = img ? img->getMTLTexture() : nil;
+		logDiagArgBuf16x16(tex, index);
+		[enc setTexture:tex atIndex:base + index];
 	}
 	void setBuffer(const VkDescriptorBufferInfo* info, size_t index = 0) {
 		id<MTLBuffer> mtlbuf = nil;

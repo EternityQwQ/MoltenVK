@@ -21,6 +21,7 @@
 #include "MVKCommandPool.h"
 #include "MVKBuffer.h"
 #include "MVKPipeline.h"
+#include "MVKFramebuffer.h"
 #include "MVKFoundation.h"
 #include "mvk_datatypes.hpp"
 
@@ -172,6 +173,26 @@ void MVKCmdDraw::encodeIndexedIndirect(MVKCommandEncoder* cmdEncoder) {
 void MVKCmdDraw::encode(MVKCommandEncoder* cmdEncoder) {
 
 	if (_vertexCount == 0 || _instanceCount == 0) { return; }	// Nothing to do.
+
+	// AMETHYST-DIAG: MC 26.1's lightmap is produced by a 3-vertex fullscreen draw into a 16x16
+	// colour target.  Log the first few such draws so a device log distinguishes "the pass ran
+	// but the draw was skipped" from "the draw ran and produced black".
+	if (_vertexCount == 3 && _instanceCount == 1) {
+		static uint32_t s_diag16x16Draws = 0;
+		if (s_diag16x16Draws < 8) {
+			if (MVKFramebuffer* fb = cmdEncoder->getFramebuffer()) {
+				for (MVKImageView* att : fb->getAttachments()) {
+					if ( !att ) { continue; }
+					const VkExtent3D ext = att->getExtent3D();
+					if (ext.width == 16 && ext.height == 16) {
+						s_diag16x16Draws++;
+						MVKLogWarn("[AMETHYST-DIAG] 16x16 draw: vertexCount=3 instanceCount=1");
+						break;
+					}
+				}
+			}
+		}
+	}
 
 	cmdEncoder->restartMetalRenderPassIfNeeded();
 
