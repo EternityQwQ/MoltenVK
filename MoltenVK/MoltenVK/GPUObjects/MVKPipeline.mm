@@ -1717,7 +1717,7 @@ bool MVKGraphicsPipeline::addVertexInputToPipeline(T* inputDesc,
 				if (s_diagVertexLayoutCount < 8) {
 					s_diagVertexLayoutCount++;
 					MVKLogWarn("[AMETHYST-DIAG] vertex binding %u stride=%u rate=%u has %u attributes",
-							   pVKVB->binding, pVKVB->stride, (unsigned)pVKVB->inputRate,
+							   pVKVB->binding, (unsigned)pVKVB->stride, (unsigned)pVKVB->inputRate,
 							   pVI->vertexAttributeDescriptionCount);
 					for (uint32_t a = 0; a < pVI->vertexAttributeDescriptionCount; a++) {
 						const VkVertexInputAttributeDescription& attr = pVI->pVertexAttributeDescriptions[a];

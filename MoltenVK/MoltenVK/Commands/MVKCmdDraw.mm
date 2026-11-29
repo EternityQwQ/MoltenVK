@@ -180,7 +180,7 @@ void MVKCmdDraw::encode(MVKCommandEncoder* cmdEncoder) {
 	if (_vertexCount == 3 && _instanceCount == 1) {
 		static uint32_t s_diag16x16Draws = 0;
 		if (s_diag16x16Draws < 8) {
-			if (MVKFramebuffer* fb = cmdEncoder->getFramebuffer()) {
+			if (MVKFramebuffer* fb = cmdEncoder->_pEncodingContext->getFramebuffer()) {
 				for (MVKImageView* att : fb->getAttachments()) {
 					if ( !att ) { continue; }
 					const VkExtent3D ext = att->getExtent3D();
