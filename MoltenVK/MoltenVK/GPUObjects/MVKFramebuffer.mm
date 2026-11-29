@@ -69,14 +69,6 @@ MVKFramebuffer::MVKFramebuffer(MVKDevice* device,
 	_layerCount = pCreateInfo->layers;
     _extent = { .width = pCreateInfo->width, .height = pCreateInfo->height };
 
-	// Layer checks belong here, not in vkCreateImageView: a multi-layer view is legal even when
-	// the device cannot render to layered attachments, but a framebuffer that actually uses more
-	// than one layer is not (maxFramebufferLayers is 1 on this class of device).
-	if (_layerCount > 1 && !getMetalFeatures().layeredRendering) {
-		setConfigurationResult(reportError(VK_ERROR_FEATURE_NOT_PRESENT,
-										   "vkCreateFramebuffer() : This device does not support layered framebuffers (maxFramebufferLayers = 1)."));
-	}
-
 	// If this is not an image-less framebuffer, add the attachments
 	if ( !mvkIsAnyFlagEnabled(pCreateInfo->flags, VK_FRAMEBUFFER_CREATE_IMAGELESS_BIT) ) {
 		_attachments.reserve(pCreateInfo->attachmentCount);
@@ -84,16 +76,13 @@ MVKFramebuffer::MVKFramebuffer(MVKDevice* device,
 			_attachments.push_back((MVKImageView*)pCreateInfo->pAttachments[i]);
 		}
 	}
+
+	validateLayeredAttachments();
 }
 MVKFramebuffer::MVKFramebuffer(MVKDevice* device,
 							   const VkRenderingInfo* pRenderingInfo) : MVKVulkanAPIDeviceObject(device) {
 	_layerCount = pRenderingInfo->layerCount;
 	_extent = {};
-
-	if (_layerCount > 1 && !getMetalFeatures().layeredRendering) {
-		setConfigurationResult(reportError(VK_ERROR_FEATURE_NOT_PRESENT,
-										   "vkCreateFramebuffer() : This device does not support layered framebuffers (maxFramebufferLayers = 1)."));
-	}
 
 	// Assemble the list of attachments. This must be done identically to how the dynamic renderpass assembles attachments.
 	uint32_t attCnt = 0;
@@ -108,6 +97,35 @@ MVKFramebuffer::MVKFramebuffer(MVKDevice* device,
 			_extent = mvkVkExtent2DFromVkExtent3D(imgView->getExtent3D());
 		}
 	});
+
+	validateLayeredAttachments();
+}
+
+// Layered rendering is a property of the framebuffer, not of an individual image view: Vulkan
+// constrains VkFramebufferCreateInfo::layers via maxFramebufferLayers, while a multi-layer
+// image view remains legal for sampling on devices without layered rendering.  Keeping this
+// check here also ensures a real layered render target still fails cleanly.
+void MVKFramebuffer::validateLayeredAttachments() {
+	if (_layerCount <= 1) { return; }
+
+	// VkFramebufferCreateInfo::layers is constrained by maxFramebufferLayers, which MoltenVK
+	// derives from the Metal layered-rendering capability (1 on devices without it).
+	const uint32_t maxLayers = getDeviceProperties().limits.maxFramebufferLayers;
+	if (_layerCount > maxLayers) {
+		setConfigurationResult(reportError(VK_ERROR_FEATURE_NOT_PRESENT,
+										   "vkCreateFramebuffer() : Framebuffer has %u layers but maxFramebufferLayers is %u.",
+										   _layerCount, maxLayers));
+		return;
+	}
+	if ( !getMetalFeatures().multisampleLayeredRendering ) {
+		for (MVKImageView* att : _attachments) {
+			if (att && att->getSampleCount() != VK_SAMPLE_COUNT_1_BIT) {
+				setConfigurationResult(reportError(VK_ERROR_FEATURE_NOT_PRESENT,
+												   "vkCreateFramebuffer() : This device does not support multisampled layered framebuffers."));
+				return;
+			}
+		}
+	}
 }
 
 MVKFramebuffer::~MVKFramebuffer() {

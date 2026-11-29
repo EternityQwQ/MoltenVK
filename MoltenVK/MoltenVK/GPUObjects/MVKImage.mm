@@ -2327,25 +2327,11 @@ MVKImageView::MVKImageView(MVKDevice* device, const VkImageViewCreateInfo* pCrea
 		_subresourceRange.layerCount = imgLayerCnt - _subresourceRange.baseArrayLayer;
 	}
 
-	auto& mtlFeats = getMetalFeatures();
-	bool isAttachment = mvkIsAnyFlagEnabled(_usage, (VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
-													 VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT |
-													 VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT |
-													 VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT));
-	if (isAttachment && _subresourceRange.layerCount > 1) {
-		// Sampling a multi-layer view (cube map, 2D array, 3D slice view) is legal even on devices
-		// that cannot render to layered attachments.  Only a pure layered render target is
-		// unsupported; a sampleable view must be created.  This is required by ANGLE builds that
-		// declare COLOR_ATTACHMENT | INPUT_ATTACHMENT on every colour image and then create a
-		// six-layer cube read/copy view for sampling the title-screen panorama.
-		const bool isSampleable = mvkIsAnyFlagEnabled(_usage, VK_IMAGE_USAGE_SAMPLED_BIT);
-		if ( !mtlFeats.layeredRendering && !isSampleable ) {
-			setConfigurationResult(reportError(VK_ERROR_FEATURE_NOT_PRESENT, "vkCreateImageView() : This device does not support rendering to array (layered) attachments."));
-		}
-		if (_image->getSampleCount() != VK_SAMPLE_COUNT_1_BIT && !mtlFeats.multisampleLayeredRendering ) {
-			setConfigurationResult(reportError(VK_ERROR_FEATURE_NOT_PRESENT, "vkCreateImageView() : This device does not support rendering to multisampled array (layered) attachments."));
-		}
-	}
+	// Layered rendering is a framebuffer capability, not an image-view capability.  Vulkan
+	// constrains VkFramebufferCreateInfo::layers via maxFramebufferLayers; it places no such
+	// constraint on VkImageViewCreateInfo.  A multi-layer view must therefore remain valid for
+	// sampling even when the device cannot render to layered attachments.  The equivalent
+	// checks live in MVKFramebuffer::validateLayeredAttachments().
 
     VkExtent2D blockTexelSizeOfPlane[3];
     uint32_t bytesPerBlockOfPlane[3];

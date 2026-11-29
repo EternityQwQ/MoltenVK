@@ -65,6 +65,9 @@ public:
 protected:
 	void propagateDebugName() override {}
 
+	/** Validates that this framebuffer's layered attachments are supported by the Metal device. */
+	void validateLayeredAttachments();
+
 	MVKSmallVector<MVKImageView*, 4> _attachments;
 	id<MTLTexture> _mtlDummyTex = nil;
 	std::mutex _lock;
