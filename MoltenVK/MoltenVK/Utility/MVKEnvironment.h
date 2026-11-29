@@ -273,10 +273,13 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 /**
  * Use MTLHeap when allocating MTLBuffers and MTLTextures.
- * Enabled by default where safe to use MTLHeap on the platform.
+ * Disabled by default in this fork, matching MoltenVK 1.2.9.  The per-frame 16x16 terrain
+ * lightmap is a small colour render target that is sampled immediately afterwards, which is
+ * exactly the shape that exposed heap aliasing / synchronisation problems on A11 / iOS 16.
+ * Can still be enabled with MVK_CONFIG_USE_MTLHEAP=1 or 2.
  */
 #ifndef MVK_CONFIG_USE_MTLHEAP
-#  	define MVK_CONFIG_USE_MTLHEAP    MVK_CONFIG_USE_MTLHEAP_WHERE_SAFE
+#  	define MVK_CONFIG_USE_MTLHEAP    MVK_CONFIG_USE_MTLHEAP_NEVER
 #endif
 
 /** The Vulkan API version to advertise. Defaults to MVK_VULKAN_API_VERSION. */
@@ -294,9 +297,12 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 #   define MVK_CONFIG_RESUME_LOST_DEVICE    0
 #endif
 
-/** Support Metal argument buffers. Enabled by default. */
+/** Support Metal argument buffers.  Disabled by default in this fork: MoltenVK 1.2.9
+ *  defaulted to never using them, and the terrain-lightmap black rendering on A11 / iOS 16
+ *  started only after 1.4.x enabled this path.  Can still be enabled with
+ *  MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=1. */
 #ifndef MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS
-#   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    1
+#   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    0
 #endif
 
 /** Compress MSL shader source code in a pipeline cache. Defaults to no compression. */
