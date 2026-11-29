@@ -69,10 +69,9 @@ MVKFramebuffer::MVKFramebuffer(MVKDevice* device,
 	_layerCount = pCreateInfo->layers;
     _extent = { .width = pCreateInfo->width, .height = pCreateInfo->height };
 
-	// Layer checks belong here, not in vkCreateImageView.  A multi-layer *view* is legal even
-	// when the device cannot render to layered attachments; only a framebuffer that actually
-	// uses more than one layer is unsupported.  maxFramebufferLayers is 1 on this class of
-	// device (see MVKPhysicalDevice::initLimits), which matches this check.
+	// Layer checks belong here, not in vkCreateImageView: a multi-layer view is legal even when
+	// the device cannot render to layered attachments, but a framebuffer that actually uses more
+	// than one layer is not (maxFramebufferLayers is 1 on this class of device).
 	if (_layerCount > 1 && !getMetalFeatures().layeredRendering) {
 		setConfigurationResult(reportError(VK_ERROR_FEATURE_NOT_PRESENT,
 										   "vkCreateFramebuffer() : This device does not support layered framebuffers (maxFramebufferLayers = 1)."));

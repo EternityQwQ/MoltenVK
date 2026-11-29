@@ -1709,26 +1709,6 @@ bool MVKGraphicsPipeline::addVertexInputToPipeline(T* inputDesc,
                 return false;
             }
 
-			// AMETHYST-DIAG: dump the first few multi-attribute vertex layouts.  Sodium 0.8.9's
-			// compact chunk pipeline has four attributes (position, colour, texcoord and
-			// light/material/section), unlike the two-attribute blit pipelines logged earlier.
-			if (pVI->vertexAttributeDescriptionCount >= 4) {
-				static uint32_t s_diagVertexLayoutCount = 0;
-				if (s_diagVertexLayoutCount < 8) {
-					s_diagVertexLayoutCount++;
-					MVKLogWarn("[AMETHYST-DIAG] vertex binding %u stride=%u rate=%u has %u attributes",
-							   pVKVB->binding, (unsigned)pVKVB->stride, (unsigned)pVKVB->inputRate,
-							   pVI->vertexAttributeDescriptionCount);
-					for (uint32_t a = 0; a < pVI->vertexAttributeDescriptionCount; a++) {
-						const VkVertexInputAttributeDescription& attr = pVI->pVertexAttributeDescriptions[a];
-						if (attr.binding == pVKVB->binding) {
-							MVKLogWarn("[AMETHYST-DIAG]   location=%u binding=%u format=%d offset=%u",
-									   attr.location, attr.binding, (int)attr.format, attr.offset);
-						}
-					}
-				}
-			}
-
 			maxBinding = max<int32_t>(pVKVB->binding, maxBinding);
 			uint32_t vbIdx = getMetalBufferIndexForVertexAttributeBinding(pVKVB->binding);
 			_mtlVertexBuffers.set(vbIdx);
