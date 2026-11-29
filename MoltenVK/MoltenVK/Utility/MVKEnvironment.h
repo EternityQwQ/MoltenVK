@@ -298,12 +298,12 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 /**
  * Support Metal argument buffers.
- * Disabled by default in this fork, matching MoltenVK 1.2.9.  The 1.4.x argument-buffer
- * descriptor path regresses the per-frame 16x16 lightmap used by Minecraft 26.1 on
- * A11 / iOS 16.  Can be re-enabled with MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=1.
+ * TEMPORARY ISOLATION BUILD: enabled while MTLHeap is disabled, to determine whether the
+ * argument-buffer path alone reproduces the Minecraft 26.1 16x16 terrain-lightmap black
+ * rendering on A11 / iOS 16.  Set back to 0 for the known-good configuration.
  */
 #ifndef MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS
-#   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    0
+#   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    1
 #endif
 
 /** Compress MSL shader source code in a pipeline cache. Defaults to no compression. */
