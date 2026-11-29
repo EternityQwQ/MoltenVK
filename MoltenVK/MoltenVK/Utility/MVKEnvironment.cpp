@@ -63,15 +63,6 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 	dstMVKConfig = srcMVKConfig;
 
-#if MVK_FORCE_DISABLE_MTLHEAP_AND_ARGUMENT_BUFFERS
-	// This fork hard-disables the two 1.4.x Metal paths that made MC 26.1's 16x16 terrain
-	// lightmap render black on A11 / iOS 16.  Force them off after merging env/app config so
-	// MVK_CONFIG_USE_MTLHEAP=1 or MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=1 cannot re-enable them
-	// at runtime.  Compile with MVK_FORCE_DISABLE_MTLHEAP_AND_ARGUMENT_BUFFERS=0 to opt out.
-	dstMVKConfig.useMTLHeap = MVK_CONFIG_USE_MTLHEAP_NEVER;
-	dstMVKConfig.useMetalArgumentBuffers = VK_FALSE;
-#endif
-
 	// Expand the shortcut versions, and add the VK_HEADER_VERSION.
 	dstMVKConfig.apiVersionToAdvertise = MVK_VULKAN_API_VERSION_HEADER(expandAPIVersion(dstMVKConfig.apiVersionToAdvertise));
 

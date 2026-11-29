@@ -299,17 +299,10 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 /** Support Metal argument buffers.  Disabled by default in this fork: MoltenVK 1.2.9
  *  defaulted to never using them, and the terrain-lightmap black rendering on A11 / iOS 16
- *  started only after 1.4.x enabled this path. */
+ *  started only after 1.4.x enabled this path.  Can still be enabled with
+ *  MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=1. */
 #ifndef MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS
 #   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    0
-#endif
-
-/** Hard-disable the two 1.4.x Metal paths that regressed the terrain lightmap on A11 / iOS 16:
- *  MTLHeap placement allocation and Metal argument buffers.  Unlike the MVK_CONFIG_* defaults
- *  above, this also ignores runtime environment/configuration overrides, so these paths cannot
- *  be re-enabled by accident.  Set to 0 to restore the stock MoltenVK behaviour. */
-#ifndef MVK_FORCE_DISABLE_MTLHEAP_AND_ARGUMENT_BUFFERS
-#   define MVK_FORCE_DISABLE_MTLHEAP_AND_ARGUMENT_BUFFERS    1
 #endif
 
 /** Compress MSL shader source code in a pipeline cache. Defaults to no compression. */
