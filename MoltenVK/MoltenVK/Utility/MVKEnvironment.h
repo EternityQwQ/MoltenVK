@@ -273,12 +273,13 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 /**
  * Use MTLHeap when allocating MTLBuffers and MTLTextures.
- * Disabled by default in this fork, matching MoltenVK 1.2.9.  The 1.4.x placement-heap
- * allocation path regresses the per-frame 16x16 lightmap used by Minecraft 26.1 on
- * A11 / iOS 16.  Can be re-enabled with MVK_CONFIG_USE_MTLHEAP=1 or 2.
+ * TEMPORARY ISOLATION BUILD: enabled while Metal argument buffers are disabled, to determine
+ * whether the placement-heap path alone reproduces the Minecraft 26.1 16x16 terrain-lightmap
+ * black rendering on A11 / iOS 16.  Set back to MVK_CONFIG_USE_MTLHEAP_NEVER for the
+ * known-good configuration.
  */
 #ifndef MVK_CONFIG_USE_MTLHEAP
-#  	define MVK_CONFIG_USE_MTLHEAP    MVK_CONFIG_USE_MTLHEAP_NEVER
+#  	define MVK_CONFIG_USE_MTLHEAP    MVK_CONFIG_USE_MTLHEAP_WHERE_SAFE
 #endif
 
 /** The Vulkan API version to advertise. Defaults to MVK_VULKAN_API_VERSION. */
@@ -298,12 +299,12 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 /**
  * Support Metal argument buffers.
- * TEMPORARY ISOLATION BUILD: enabled while MTLHeap is disabled, to determine whether the
- * argument-buffer path alone reproduces the Minecraft 26.1 16x16 terrain-lightmap black
- * rendering on A11 / iOS 16.  Set back to 0 for the known-good configuration.
+ * TEMPORARY ISOLATION BUILD: disabled while MTLHeap is enabled, to determine whether the
+ * placement-heap path alone reproduces the Minecraft 26.1 16x16 terrain-lightmap black
+ * rendering on A11 / iOS 16.  Keep at 0 for the known-good configuration.
  */
 #ifndef MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS
-#   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    1
+#   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    0
 #endif
 
 /** Compress MSL shader source code in a pipeline cache. Defaults to no compression. */
