@@ -275,6 +275,7 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
  * Use MTLHeap when allocating MTLBuffers and MTLTextures.
  * Enabled by default where safe to use MTLHeap on the platform.
  */
+// Fork status: enabled.
 #ifndef MVK_CONFIG_USE_MTLHEAP
 #  	define MVK_CONFIG_USE_MTLHEAP    MVK_CONFIG_USE_MTLHEAP_WHERE_SAFE
 #endif
@@ -295,6 +296,7 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 #endif
 
 /** Support Metal argument buffers. Enabled by default. */
+// Fork status: disabled.
 #ifndef MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS
 #   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    0
 #endif
