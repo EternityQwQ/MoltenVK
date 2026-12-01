@@ -68,6 +68,20 @@
 #pragma mark -
 #pragma mark MoltenVK Configuration
 
+/**
+ * Fork configuration status.
+ *
+ * The defaults in this file differ from upstream only where listed below.  The documentation
+ * comment of each option is left exactly as upstream wrote it; the table here states which
+ * values this fork ships.  Environment variables still override every default at runtime.
+ *
+ *   ENABLED   MVK_CONFIG_USE_MTLHEAP                 MVK_CONFIG_USE_MTLHEAP_WHERE_SAFE   (same as upstream)
+ *   DISABLED  MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS  0                                   (upstream default is 1)
+ *
+ * MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS is disabled because the Metal argument-buffer
+ * descriptor path renders the Minecraft 26.1 16x16 terrain lightmap black on A11 / iOS 16.
+ */
+
 #ifdef __cplusplus
 
 /** The number of members of MVKConfiguration that are strings. */
