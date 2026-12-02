@@ -273,11 +273,9 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 /**
  * Use MTLHeap when allocating MTLBuffers and MTLTextures.
- * TEMPORARY ISOLATION BUILD: enabled while Metal argument buffers are disabled, to determine
- * whether the placement-heap path alone reproduces the Minecraft 26.1 16x16 terrain-lightmap
- * black rendering on A11 / iOS 16.  Set back to MVK_CONFIG_USE_MTLHEAP_NEVER for the
- * known-good configuration.
+ * Enabled by default where safe to use MTLHeap on the platform.
  */
+// Fork status: enabled.
 #ifndef MVK_CONFIG_USE_MTLHEAP
 #  	define MVK_CONFIG_USE_MTLHEAP    MVK_CONFIG_USE_MTLHEAP_WHERE_SAFE
 #endif
@@ -297,12 +295,8 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 #   define MVK_CONFIG_RESUME_LOST_DEVICE    0
 #endif
 
-/**
- * Support Metal argument buffers.
- * TEMPORARY ISOLATION BUILD: disabled while MTLHeap is enabled, to determine whether the
- * placement-heap path alone reproduces the Minecraft 26.1 16x16 terrain-lightmap black
- * rendering on A11 / iOS 16.  Keep at 0 for the known-good configuration.
- */
+/** Support Metal argument buffers. Enabled by default. */
+// Fork status: disabled.
 #ifndef MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS
 #   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    0
 #endif
