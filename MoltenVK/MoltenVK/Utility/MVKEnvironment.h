@@ -301,6 +301,23 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 #   define MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS    0
 #endif
 
+/**
+ * Hard-disable the MoltenVK 1.4.x MTLHeap placement-heap path and Metal argument buffers.
+ *
+ * On Apple A11 / iOS 16 both paths regress the per-frame 16x16 terrain lightmap to black
+ * (observed with Minecraft 26.1 and 26.4.1: terrain, hand and entities render black while
+ * the GUI stays visible). Keeping them off matches MoltenVK 1.2.9 behaviour.
+ *
+ * Unlike the MVK_CONFIG_* defaults above, this is applied after runtime environment and
+ * application configuration are merged, so an explicit env override cannot re-enable them.
+ * This matters in the launcher: MobileGL sets MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=1 in
+ * VulkanRenderer::CreateInstance() before vkCreateInstance(), which bypasses the default 0
+ * and brings the black-terrain regression back. Set to 0 to restore stock behaviour.
+ */
+#ifndef MVK_FORCE_DISABLE_MTLHEAP_AND_ARGUMENT_BUFFERS
+#   define MVK_FORCE_DISABLE_MTLHEAP_AND_ARGUMENT_BUFFERS    1
+#endif
+
 /** Compress MSL shader source code in a pipeline cache. Defaults to no compression. */
 #ifndef MVK_CONFIG_SHADER_COMPRESSION_ALGORITHM
 #  	define MVK_CONFIG_SHADER_COMPRESSION_ALGORITHM    MVK_CONFIG_COMPRESSION_ALGORITHM_NONE
