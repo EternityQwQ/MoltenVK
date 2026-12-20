@@ -63,6 +63,14 @@ void mvkSetConfig(MVKConfiguration& dstMVKConfig, const MVKConfiguration& srcMVK
 
 	dstMVKConfig = srcMVKConfig;
 
+#if MVK_FORCE_DISABLE_MTLHEAP_AND_ARGUMENT_BUFFERS
+	// Force off after env/app config so MobileGL's MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=1
+	// (set in CreateInstance before vkCreateInstance) cannot re-enable the A11 / iOS 16
+	// terrain-lightmap black rendering of MoltenVK 1.4.x. See MVKEnvironment.h.
+	dstMVKConfig.useMTLHeap = MVK_CONFIG_USE_MTLHEAP_NEVER;
+	dstMVKConfig.useMetalArgumentBuffers = VK_FALSE;
+#endif
+
 	// Expand the shortcut versions, and add the VK_HEADER_VERSION.
 	dstMVKConfig.apiVersionToAdvertise = MVK_VULKAN_API_VERSION_HEADER(expandAPIVersion(dstMVKConfig.apiVersionToAdvertise));
 
